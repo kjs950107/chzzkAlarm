@@ -2,8 +2,7 @@ name: build
 
 on:
   push:
-    branches: [main]
-    tags: ['v*']
+    branches: [main, release]
   pull_request:
   workflow_dispatch:
 
@@ -35,9 +34,22 @@ jobs:
           name: ChzzkAlarm
           path: publish/ChzzkAlarm.exe
 
-      - name: Releases 에 올리기 (v 로 시작하는 태그일 때만)
-        if: startsWith(github.ref, 'refs/tags/v')
+      # release 브랜치에 올리면 csproj 의 <Version> 으로 v태그 + Releases 생성
+      - name: 버전 읽기
+        if: github.ref == 'refs/heads/release'
+        id: ver
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content src/ChzzkAlarm/ChzzkAlarm.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Releases 에 올리기
+        if: github.ref == 'refs/heads/release'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: 치지직 방송 알림 v${{ steps.ver.outputs.version }}
+          target_commitish: ${{ github.sha }}
           files: publish/ChzzkAlarm.exe
           generate_release_notes: true
+          make_latest: true

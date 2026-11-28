@@ -67,6 +67,12 @@ Visual Studio 2022에서 `ChzzkAlarm.sln`을 열어 F5로 실행해도 됩니다
 - 인터넷이 잠깐 끊기거나 오류가 나면 그 스트리머 줄에 빨간 글씨로 표시되고, 이전 상태를 유지 (오류 때문에 "방송 시작" 알림이 다시 뜨지 않음)
 - PC 절전에서 깨어나면 그사이 켠 방송은 **방송 시작**으로 알림
 
+## 새 버전 배포 (개발자용)
+
+1. `src/ChzzkAlarm/ChzzkAlarm.csproj`의 `<Version>` 올리기
+2. `main`에 푸시 → Actions가 빌드·테스트
+3. `git push origin main:release` → `v{버전}` 태그와 Releases가 자동 생성되고 exe가 붙음
+
 ## 데이터
 
 `%AppData%\ChzzkAlarm\data.json` — 스트리머 목록, 설정, 알림 기록(최근 300개). 오류는 같은 폴더 `error.log`.
