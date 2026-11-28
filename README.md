@@ -4,7 +4,13 @@
 방송 시작·게임 변경·**관심 게임 태그**에 걸리면 오른쪽 아래에 알림 팝업을 띄우는 트레이 앱입니다.
 (Windows 10/11, C# WPF .NET 8 — 게임 숙제 앱과는 별개 프로그램)
 
-## 빌드 / 실행
+## 다운로드
+
+**[Releases에서 ChzzkAlarm.exe 받기](https://github.com/kjs950107/chzzkAlarm/releases/latest)** — 설치 없이 바로 실행 (.NET 설치 필요 없음)
+
+> 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**을 누르세요. (코드 서명을 안 한 개인 프로그램이라 뜨는 경고)
+
+## 직접 빌드 / 실행
 
 1. [.NET 8 SDK (x64)](https://dotnet.microsoft.com/download/dotnet/8.0) 설치 (게임 숙제 앱 때 설치했으면 생략)
 2. `build.bat` 더블클릭 → 테스트 실행 후 `publish\ChzzkAlarm.exe` 생성

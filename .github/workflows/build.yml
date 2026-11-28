@@ -1,0 +1,43 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # 태그 푸시 때 Releases 에 exe 올리기
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: 테스트
+        run: dotnet run --project tests/CoreTests/CoreTests.csproj -c Release
+
+      - name: exe 만들기
+        run: >
+          dotnet publish src/ChzzkAlarm/ChzzkAlarm.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -o publish
+
+      - name: 빌드 결과 보관 (Actions 탭에서 받기)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChzzkAlarm
+          path: publish/ChzzkAlarm.exe
+
+      - name: Releases 에 올리기 (v 로 시작하는 태그일 때만)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: publish/ChzzkAlarm.exe
+          generate_release_notes: true
