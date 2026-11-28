@@ -1,0 +1,56 @@
+<Window x:Class="ChzzkAlarm.AddStreamerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="스트리머 추가" Width="440" Height="520" MinHeight="300" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource FgBrush}"
+        FontFamily="Malgun Gothic" FontSize="13" ShowInTaskbar="False" UseLayoutRounding="True">
+    <DockPanel Margin="14">
+        <TextBlock DockPanel.Dock="Top" Text="스트리머 이름, 채널 주소, 채널 ID 중 하나를 입력하세요" Foreground="{StaticResource SubBrush}"/>
+        <DockPanel DockPanel.Dock="Top" Margin="0,8,0,4">
+            <Button DockPanel.Dock="Right" Content="검색" Style="{StaticResource AccentButton}" Margin="6,0,0,0"
+                    Click="Search_Click" IsDefault="True"/>
+            <TextBox x:Name="QueryBox"/>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,8"
+                   Text="예) 한동숙 · https://chzzk.naver.com/live/xxxx… · 32자리 채널 ID"/>
+        <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Foreground="{StaticResource SubBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+        <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="4">
+            <ListBox x:Name="ResultList" Style="{StaticResource PlainList}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="10,7">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Width="38" Height="38" Margin="0,0,10,0">
+                                <Ellipse Fill="#2E3035"/>
+                                <Ellipse>
+                                    <Ellipse.Fill>
+                                        <ImageBrush ImageSource="{Binding ImageUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill"/>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                            </Grid>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                                    <TextBlock Text=" ✔" Foreground="{StaticResource AccentBrush}"
+                                               Visibility="{Binding Verified, Converter={StaticResource BoolToVis}}"/>
+                                    <Border Background="{StaticResource LiveBrush}" CornerRadius="3" Padding="4,0" Margin="6,0,0,0"
+                                            VerticalAlignment="Center" Visibility="{Binding IsLive, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="LIVE" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Followers, StringFormat='팔로워 {0:N0}'}" Foreground="{StaticResource DimBrush}" FontSize="11.5"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Content="{Binding ButtonText}" IsEnabled="{Binding CanAdd}"
+                                    VerticalAlignment="Center" Click="AddItem_Click"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </DockPanel>
+</Window>

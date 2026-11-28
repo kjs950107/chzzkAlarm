@@ -1,0 +1,136 @@
+<Window x:Class="ChzzkAlarm.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="치지직 방송 알림" Width="520" Height="660" MinWidth="380" MinHeight="320"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource FgBrush}"
+        FontFamily="Malgun Gothic" FontSize="13" UseLayoutRounding="True">
+    <Window.Resources>
+        <DataTemplate x:Key="StreamerTemplate">
+            <Grid Margin="12,9" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 프로필 -->
+                <Grid x:Name="Avatar" Width="46" Height="46" Margin="0,0,12,0" VerticalAlignment="Top" Opacity="0.5">
+                    <Ellipse Fill="#2E3035"/>
+                    <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource SubBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Ellipse Margin="3">
+                        <Ellipse.Fill>
+                            <ImageBrush ImageSource="{Binding ImageUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill"/>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse x:Name="Ring" Stroke="#3A3D43" StrokeThickness="2"/>
+                </Grid>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
+                        <Border x:Name="LiveBadge" Background="{StaticResource LiveBrush}" CornerRadius="3" Padding="5,1"
+                                Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed">
+                            <TextBlock Text="LIVE" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                        </Border>
+                        <TextBlock Text="{Binding ViewersText}" Foreground="{StaticResource SubBrush}" FontSize="11.5"
+                                   Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ElapsedText}" Foreground="{StaticResource DimBrush}" FontSize="11.5"
+                                   Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock x:Name="Category" Text="{Binding CategoryText}" Foreground="{StaticResource DimBrush}"
+                               FontSize="13.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Title}" Foreground="{StaticResource SubBrush}" FontSize="12"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"
+                               Visibility="{Binding Title, Converter={StaticResource NonEmptyToVis}}"/>
+                    <TextBlock Text="{Binding TagsText}" Foreground="{StaticResource DimBrush}" FontSize="11"
+                               TextTrimming="CharacterEllipsis" Margin="0,1,0,0"
+                               Visibility="{Binding TagsText, Converter={StaticResource NonEmptyToVis}}"/>
+                    <TextBlock Text="{Binding MatchText}" Foreground="{StaticResource StarBrush}" FontSize="12" FontWeight="SemiBold"
+                               Margin="0,2,0,0" Visibility="{Binding MatchText, Converter={StaticResource NonEmptyToVis}}"/>
+                    <TextBlock Text="{Binding ErrorText}" Foreground="{StaticResource ErrorBrush}" FontSize="11"
+                               Visibility="{Binding ErrorText, Converter={StaticResource NonEmptyToVis}}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding OptionText}" ToolTip="{Binding OptionTooltip}" Foreground="{StaticResource DimBrush}"
+                               VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <Button Content="⋯" Style="{StaticResource IconButton}" Click="RowMenu_Click" ToolTip="알림 설정 / 삭제"/>
+                </StackPanel>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsLive}" Value="True">
+                    <Setter TargetName="Avatar" Property="Opacity" Value="1"/>
+                    <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource AccentBrush}"/>
+                    <Setter TargetName="LiveBadge" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="Category" Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                    <Setter TargetName="Category" Property="FontWeight" Value="SemiBold"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <DataTemplate x:Key="HistoryTemplate">
+            <Grid Margin="12,7">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="82"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Time, StringFormat='MM/dd HH:mm'}" Foreground="{StaticResource DimBrush}" FontSize="12"/>
+                <StackPanel Grid.Column="1">
+                    <TextBlock TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding Name, Mode=OneWay}" FontWeight="Bold"/>
+                        <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{StaticResource SubBrush}"/>
+                    </TextBlock>
+                    <TextBlock Text="{Binding Category}" Foreground="{StaticResource AccentBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Title}" Foreground="{StaticResource DimBrush}" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Foreground="{StaticResource StarBrush}" FontSize="11.5"
+                               Visibility="{Binding KeywordText, Converter={StaticResource NonEmptyToVis}}">
+                        <Run Text="★"/>
+                        <Run Text="{Binding KeywordText, Mode=OneWay}"/>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- 상단 -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource PanelBrush}" Padding="14,10">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Content="＋ 스트리머 추가" Style="{StaticResource AccentButton}" Click="Add_Click"/>
+                    <Button Content="⟳" Style="{StaticResource IconButton}" Margin="6,0,0,0" Click="Refresh_Click" ToolTip="지금 확인"/>
+                    <Button Content="⚙" Style="{StaticResource IconButton}" Click="Settings_Click" ToolTip="설정 (관심 게임 태그 등)"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="LiveCountText" Text="방송 중 0명" FontSize="15" FontWeight="Bold"/>
+                    <TextBlock x:Name="LastPollText" Foreground="{StaticResource DimBrush}" FontSize="11"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 탭 -->
+        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="6,0">
+            <DockPanel>
+                <Button x:Name="ClearHistoryButton" DockPanel.Dock="Right" Content="기록 지우기" Style="{StaticResource IconButton}"
+                        FontSize="12" Click="ClearHistory_Click" Visibility="Collapsed"/>
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="TabStreamers" Content="스트리머" Style="{StaticResource TabToggle}" IsChecked="True" Checked="Tab_Checked"/>
+                    <RadioButton x:Name="TabHistory" Content="알림 기록" Style="{StaticResource TabToggle}" Checked="Tab_Checked"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <ListBox x:Name="StreamerList" Style="{StaticResource PlainList}" ItemTemplate="{StaticResource StreamerTemplate}"
+                     MouseDoubleClick="StreamerList_DoubleClick" MouseRightButtonUp="StreamerList_RightClick"/>
+            <TextBlock x:Name="EmptyText" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                       Foreground="{StaticResource DimBrush}" LineHeight="22">
+                등록된 스트리머가 없어요.<LineBreak/>위의 ＋ 스트리머 추가 를 눌러 등록하세요.
+            </TextBlock>
+
+            <ListBox x:Name="HistoryList" Style="{StaticResource PlainList}" ItemTemplate="{StaticResource HistoryTemplate}"
+                     Visibility="Collapsed" MouseDoubleClick="HistoryList_DoubleClick"/>
+        </Grid>
+    </DockPanel>
+</Window>
